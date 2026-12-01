@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 96" role="img" aria-label="Coinkeep - A private budget. No bank login.">
+  <title>Coinkeep</title>
+  <style>
+    .word { fill: #12302a; font: 700 44px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -0.5px; }
+    .keep { fill: #0b6b5a; }
+    .tag { fill: #3f5650; font: 500 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .word { fill: #eef5f2; }
+      .keep { fill: #4fd1b2; }
+      .tag { fill: #b4c7c1; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="ck-tile-l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e7d69"/>
+      <stop offset="1" stop-color="#0a5a4c"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 12) scale(1.125)">
+    <rect width="64" height="64" rx="15" fill="url(#ck-tile-l)"/>
+    <circle cx="32" cy="32" r="21" fill="#f2c14e"/>
+    <circle cx="32" cy="32" r="16.5" fill="none" stroke="#c48f22" stroke-width="2.2"/>
+    <circle cx="32" cy="28" r="5.2" fill="#0a4a3f"/>
+    <path d="M29.2 30.5h5.6l1.9 11.5h-9.4z" fill="#0a4a3f"/>
+    <path d="M17.5 24.5a16 16 0 0 1 9-9" fill="none" stroke="#fff3cf" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  </g>
+  <text x="96" y="54" class="word">Coin<tspan class="keep">keep</tspan></text>
+  <text x="98" y="80" class="tag">A private budget. No bank login.</text>
+</svg>

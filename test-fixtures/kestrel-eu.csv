@@ -1,0 +1,13 @@
+Booking date;Value date;Payee;Details;Amount;Currency;Type
+01.10.2026;01.10.2026;Lindqvist Consulting AB;Salary October;2.840,00;EUR;CR
+02.10.2026;02.10.2026;Hausverwaltung Sonnenhof;Rent October;980,00;EUR;DR
+03.10.2026;03.10.2026;Frischmarkt Altstadt;Card payment;43,17;EUR;DR
+05.10.2026;05.10.2026;Stadtwerke Energie;Direct debit 10/2026;76,40;EUR;DR
+07.10.2026;07.10.2026;Bahn Pendler Abo;Monthly pass;58,00;EUR;DR
+10.10.2026;10.10.2026;Frischmarkt Altstadt;Card payment;61,92;EUR;DR
+13.10.2026;13.10.2026;Café Morgenrot;"Card payment; contactless";7,80;EUR;DR
+16.10.2026;16.10.2026;StreamHaus;Subscription;12,99;EUR;DR
+20.10.2026;20.10.2026;Elektro Becker;"Refund, order 5521";24,99;EUR;CR
+24.10.2026;24.10.2026;Frischmarkt Altstadt;Card payment;38,05;EUR;DR
+28.10.2026;28.10.2026;Möbelhaus Nord;Bookshelf;1.149,50;EUR;DR
+01.11.2026;01.11.2026;Lindqvist Consulting AB;Salary November;2.840,00;EUR;CR
