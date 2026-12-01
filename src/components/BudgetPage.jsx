@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { MonthPicker, PageHead } from './bits.jsx';
 import { computeMonth } from '../lib/budget.js';
 import { formatMoney, toInputString, minorDigits, CURRENCIES } from '../lib/money.js';
-import { formatMonth, today, monthOf, addDays } from '../lib/dates.js';
+import { formatMonth, formatDate, today, monthOf, addDays } from '../lib/dates.js';
 import { parseTypedAmount } from '../lib/ui.js';
 import { makeDemoBudget } from '../lib/demo.js';
 import { upcoming } from '../lib/recurring.js';
@@ -134,13 +134,13 @@ export default function BudgetPage({ budget, updateBudget, setState, notify, mon
 
       {soon.length > 0 && (
         <p className="banner">
-          <strong>Due this week:</strong>{' '}
-          {soon.slice(0, 4).map((u, i) => (
-            <span key={`${u.bill.id}-${u.date}`}>
-              {i > 0 && ', '}
-              {u.bill.name} {fm(u.bill.amount)} ({u.date === today() ? 'today' : u.date})
-            </span>
-          ))}{' '}
+          <span className="banner-text">
+            <strong>Due this week:</strong>{' '}
+            {soon
+              .slice(0, 4)
+              .map((u) => `${u.bill.name} ${fm(u.bill.amount)} (${u.date === today() ? 'today' : formatDate(u.date, undefined, { day: 'numeric', month: 'short' })})`)
+              .join(', ')}
+          </span>
           <a href="#/bills">See bills</a>
         </p>
       )}
