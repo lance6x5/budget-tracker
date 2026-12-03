@@ -15,6 +15,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Registry info
+        run: |
+          npm view glob dist-tags --json
+          npm view glob@'>=11' version dependencies.minimatch --json | head -80
+          npm view minimatch dist-tags --json
+          npm view workbox-build dist-tags dependencies.glob
+          npm view vite-plugin-pwa dist-tags dependencies.workbox-build
+          npm view workbox-build@next dependencies --json || true
+          npm view filelist dist-tags dependencies
       - run: npm install --no-fund
       - run: npm ls minimatch glob --all || true
       - run: npm test
