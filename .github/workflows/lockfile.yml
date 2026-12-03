@@ -1,0 +1,32 @@
+name: Regenerate lockfile (temporary)
+
+on:
+  push:
+    branches: [deps/security-sweep]
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-fund
+      - run: npm ls minimatch glob --all || true
+      - run: npm test
+      - run: npm run build
+      - name: Precache check
+        run: |
+          ls dist
+          grep -o 'url:"[^"]*"' dist/sw.js | head -50
+          echo "precache entries: $(grep -o 'url:"[^"]*"' dist/sw.js | wc -l)"
+      - name: npm audit
+        run: npm audit --omit=optional || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-lock
+          path: package-lock.json

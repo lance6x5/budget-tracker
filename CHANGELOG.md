@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-02
+
+### Security
+
+- Patched the development-only `minimatch` dependency (pulled in through `vite-plugin-pwa` → `workbox-build` → `glob`) from 10.2.6 to the 11.x line via an npm `overrides` entry, closing GHSA-g3hv-75wg-m249 (vulnerable >=7.0.0 <11.0.1). Build and test tooling only; nothing in the shipped app changes.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
@@ -30,5 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Studio credit in the footer (Silverlight DevTech mark, copyright, license link, "More apps" link to https://lance6x5.github.io/), `LICENSE.md` (PolyForm Noncommercial 1.0.0), and README License and Trademarks sections.
 - Unit tests for CSV parsing and mapping (against the fixtures), dedupe, rules, rollover maths, recurring dates, .ics output, currency parsing and rounding, reports, backups, encryption, CSP, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/budget-tracker/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lance6x5/budget-tracker/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/lance6x5/budget-tracker/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lance6x5/budget-tracker/releases/tag/v1.0.0

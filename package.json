@@ -1,7 +1,7 @@
 {
   "name": "budget-tracker",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Coinkeep - a private, manual-first budget and bills tracker. No account, no bank login, no subscription. Data stays on your device.",
   "author": "Silverlight DevTech",
@@ -21,5 +21,10 @@
     "vite": "^7.0.0",
     "vite-plugin-pwa": "^1.0.1",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "glob": {
+      "minimatch": "^11.0.1"
+    }
   }
 }
