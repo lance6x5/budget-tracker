@@ -15,24 +15,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Registry info
-        run: |
-          npm view glob dist-tags --json
-          npm view glob@'>=11' version dependencies.minimatch --json | head -80
-          npm view minimatch dist-tags --json
-          npm view workbox-build dist-tags dependencies.glob
-          npm view vite-plugin-pwa dist-tags dependencies.workbox-build
-          npm view workbox-build@next dependencies --json || true
-          npm view filelist dist-tags dependencies
+      - run: npm view glob@14 version engines type exports --json | tail -40
       - run: npm install --no-fund
       - run: npm ls minimatch glob --all || true
       - run: npm test
       - run: npm run build
       - name: Precache check
         run: |
-          ls dist
-          grep -o 'url:"[^"]*"' dist/sw.js | head -50
-          echo "precache entries: $(grep -o 'url:"[^"]*"' dist/sw.js | wc -l)"
+          grep -o 'url:"[^"]*"' dist/sw.js
+          n=$(grep -o 'url:"[^"]*"' dist/sw.js | wc -l); echo "precache entries: $n"
+          grep -q 'url:"index.html"' dist/sw.js
+          grep -qE 'url:"assets/[^"]+\.js"' dist/sw.js
       - name: npm audit
         run: npm audit --omit=optional || true
       - uses: actions/upload-artifact@v4
