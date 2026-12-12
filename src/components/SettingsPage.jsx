@@ -10,6 +10,7 @@ import { passcodeProblem, MIN_PASSCODE, DEFAULT_ITERATIONS } from '../lib/vault.
 import { download, readFileText, slug, parseTypedAmount } from '../lib/ui.js';
 import { today } from '../lib/dates.js';
 import { newId } from '../lib/id.js';
+import { Icon } from './ornaments.jsx';
 
 export default function SettingsPage(props) {
   const [confirm, setConfirm] = useState(null);
@@ -256,10 +257,10 @@ function Categories({ budget, updateBudget, ask }) {
                 </td>
                 <td className="row-actions">
                   <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${c.name} up`}>
-                    <span aria-hidden="true">↑</span>
+                    <Icon name="arrow-up" size={18} />
                   </button>
                   <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === budget.categories.length - 1} aria-label={`Move ${c.name} down`}>
-                    <span aria-hidden="true">↓</span>
+                    <Icon name="arrow-down" size={18} />
                   </button>
                   <button type="button" className="btn small ghost" onClick={() => patch(c.id, { archived: !c.archived })}>
                     {c.archived ? 'Restore' : 'Archive'}
@@ -392,10 +393,10 @@ function Rules({ budget, updateBudget, notify, ask }) {
               </span>
               <span className="actions">
                 <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move rule up">
-                  <span aria-hidden="true">↑</span>
+                  <Icon name="arrow-up" size={18} />
                 </button>
                 <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === budget.rules.length - 1} aria-label="Move rule down">
-                  <span aria-hidden="true">↓</span>
+                  <Icon name="arrow-down" size={18} />
                 </button>
                 <button type="button" className="btn small" onClick={() => setDraft(r)}>
                   Edit

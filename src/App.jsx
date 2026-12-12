@@ -15,6 +15,7 @@ import ReportsPage from './components/ReportsPage.jsx';
 import SettingsPage from './components/SettingsPage.jsx';
 import LockScreen from './components/LockScreen.jsx';
 import TransactionDialog from './components/TransactionDialog.jsx';
+import { Icon } from './components/ornaments.jsx';
 
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 
@@ -27,17 +28,25 @@ export default function App() {
   const lockRef = useRef(null); // { key, header } while unlocked with the passcode lock on (memory only)
   const [month, setMonth] = useState(() => monthOf(today()));
   const [txDialog, setTxDialog] = useState(null); // null | { tx?: object }
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(null); // null | { msg, action?: { label, run }, key }
   const [saveError, setSaveError] = useState('');
   const toastTimer = useRef(null);
   const saveChain = useRef(Promise.resolve());
   const loadedRef = useRef(false);
 
-  const notify = useCallback((msg) => {
-    setToast(msg);
+  /** Show a short message. Pass an action (such as Undo) to offer a way back for a few seconds. */
+  const notify = useCallback((msg, action) => {
+    setToast({ msg, action, key: Date.now() });
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(''), 4000);
+    toastTimer.current = setTimeout(() => setToast(null), action ? 8000 : 4000);
   }, []);
+
+  const runToastAction = () => {
+    const action = toast?.action;
+    clearTimeout(toastTimer.current);
+    setToast(null);
+    action?.run();
+  };
 
   // ---- load ----
   useEffect(() => {
@@ -248,7 +257,7 @@ export default function App() {
       </main>
       {phase === 'ready' && budget && (
         <button type="button" className="fab" onClick={() => setTxDialog({})} aria-label="Add a transaction">
-          <span aria-hidden="true">+</span> Add
+          <Icon name="plus" size={22} /> Add
         </button>
       )}
       {txDialog && budget && (
@@ -263,17 +272,30 @@ export default function App() {
           onDelete={
             txDialog.tx
               ? () => {
-                  deleteTransaction(txDialog.tx.id);
+                  const removed = txDialog.tx;
+                  deleteTransaction(removed.id);
                   setTxDialog(null);
-                  notify('Transaction deleted.');
+                  notify('Transaction deleted.', { label: 'Undo', run: () => saveTransaction(removed) });
                 }
               : undefined
           }
           onClose={() => setTxDialog(null)}
         />
       )}
-      <div className="toast" role="status" aria-live="polite">
-        {toast}
+      <div className={`toast${toast ? ' show' : ''}`} role="status" aria-live="polite">
+        {toast && (
+          <>
+            <span key={toast.key} className="toast-msg">
+              {toast.msg}
+            </span>
+            {toast.action && (
+              <button type="button" className="toast-action" onClick={runToastAction}>
+                <Icon name="undo" size={18} />
+                {toast.action.label}
+              </button>
+            )}
+          </>
+        )}
       </div>
       <Footer />
     </div>

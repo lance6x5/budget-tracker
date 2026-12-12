@@ -1,12 +1,50 @@
-// Accessible SVG charts. Colours come from CSS variables (--s1..--s8 categorical slots,
-// validated for colour-blind separation in light and dark; --s0 is the neutral "Other").
-// Every chart has a visible legend/table with values, so identity is never colour alone.
-import { useState } from 'react';
+// Accessible SVG charts, drawn like banknote engraving: every series is filled with fine
+// lines in its own ink (CSS variables --s1..--s8, --s0 for the neutral "Other") AND at its
+// own angle, with a solid outline. Every chart also has a visible legend/table with values,
+// so identity is never colour alone.
+import { useId, useState } from 'react';
 import { formatMoney } from '../lib/money.js';
 import { formatMonth } from '../lib/dates.js';
 import { niceScale } from '../lib/reports.js';
 
 const slotVar = (slot) => `var(--s${slot || 0})`;
+
+/** Hatch angle per colour slot; slot 0 ("Other", "Uncategorised") is cross-hatched. */
+const HATCH = [45, 45, -45, 0, 90, 22.5, -67.5, 67.5, -22.5];
+
+/** Engraving fills, one pattern per slot. Referenced as url(#<prefix>-s<slot>). */
+function HatchDefs({ prefix, slots, size = 4 }) {
+  return (
+    <defs>
+      {slots.map((slot) => (
+        <pattern
+          key={slot}
+          id={`${prefix}-s${slot}`}
+          patternUnits="userSpaceOnUse"
+          width={size}
+          height={size}
+          patternTransform={`rotate(${HATCH[slot] ?? 45})`}
+        >
+          <rect width={size} height={size} className="hatch-ground" />
+          <line x1={size / 2} y1="0" x2={size / 2} y2={size} style={{ stroke: slotVar(slot) }} strokeWidth={size * 0.42} />
+          {!slot && <line x1="0" y1={size / 2} x2={size} y2={size / 2} style={{ stroke: slotVar(slot) }} strokeWidth={size * 0.3} />}
+        </pattern>
+      ))}
+    </defs>
+  );
+}
+
+const usePrefix = () => `h${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+const fillOf = (prefix, slot) => `url(#${prefix}-s${slot || 0})`;
+
+/** Legend swatch drawn with the same engraving as its series. */
+function Swatch({ prefix, slot }) {
+  return (
+    <svg className="swatch" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+      <rect x="0.75" y="0.75" width="12.5" height="12.5" fill={fillOf(prefix, slot)} style={{ stroke: slotVar(slot) }} strokeWidth="1.5" />
+    </svg>
+  );
+}
 
 function arcPath(cx, cy, r0, r1, a0, a1) {
   const p = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
@@ -21,6 +59,7 @@ function arcPath(cx, cy, r0, r1, a0, a1) {
 /** Donut of spending by category, with the hovered/focused slice shown in the centre and a value table beside it. */
 export function DonutChart({ slices, total, currency, title }) {
   const [active, setActive] = useState(null);
+  const prefix = usePrefix();
   const fm = (v) => formatMoney(v, currency);
   const pct = (v) => (total ? `${Math.round((v / total) * 1000) / 10}%` : '0%');
   const TAU = Math.PI * 2;
@@ -39,18 +78,24 @@ export function DonutChart({ slices, total, currency, title }) {
   return (
     <figure className="chart donut-wrap">
       <svg viewBox="0 0 200 200" className="donut" role="img" aria-label={`${title}. Total ${fm(total)}. ${summary}`}>
+        <HatchDefs prefix={prefix} slots={[...new Set(slices.map((s) => s.slot || 0))]} />
         {arcs.map((s) =>
           s.d ? (
             <path
               key={s.id}
               d={s.d}
-              fill={slotVar(s.slot)}
+              fill={fillOf(prefix, s.slot)}
+              style={{ stroke: slotVar(s.slot) }}
               className={active === s.id ? 'on' : ''}
               onMouseEnter={() => setActive(s.id)}
               onMouseLeave={() => setActive(null)}
             />
           ) : (
-            <circle key={s.id} cx="100" cy="100" r="75" fill="none" stroke={slotVar(s.slot)} strokeWidth="34" />
+            <g key={s.id}>
+              <circle cx="100" cy="100" r="75" fill="none" stroke={fillOf(prefix, s.slot)} strokeWidth="34" />
+              <circle cx="100" cy="100" r="92" fill="none" style={{ stroke: slotVar(s.slot) }} strokeWidth="1.25" />
+              <circle cx="100" cy="100" r="58" fill="none" style={{ stroke: slotVar(s.slot) }} strokeWidth="1.25" />
+            </g>
           )
         )}
         <text x="100" y="94" textAnchor="middle" className="donut-label">
@@ -90,7 +135,7 @@ export function DonutChart({ slices, total, currency, title }) {
               tabIndex={0}
             >
               <th scope="row">
-                <span className="swatch" style={{ background: slotVar(s.slot) }} aria-hidden="true" />
+                <Swatch prefix={prefix} slot={s.slot} />
                 {s.name}
               </th>
               <td className="num">{fm(s.amount)}</td>
@@ -106,6 +151,7 @@ export function DonutChart({ slices, total, currency, title }) {
 /** Grouped bars per month (spent vs income) on one shared axis. */
 export function MonthBars({ rows, currency, title }) {
   const [active, setActive] = useState(null);
+  const prefix = usePrefix();
   const fm = (v) => formatMoney(v, currency);
   const fmc = (v) => formatMoney(v, currency, undefined, { compact: true });
   const series = [
@@ -132,7 +178,7 @@ export function MonthBars({ rows, currency, title }) {
       <div className="legend" aria-hidden="true">
         {series.map((s) => (
           <span key={s.key}>
-            <span className="swatch" style={{ background: slotVar(s.slot) }} /> {s.name}
+            <Swatch prefix={prefix} slot={s.slot} /> {s.name}
           </span>
         ))}
       </div>
@@ -140,6 +186,7 @@ export function MonthBars({ rows, currency, title }) {
         {activeRow ? `${formatMonth(activeRow.month)}: spent ${fm(activeRow.spent)}, income ${fm(activeRow.income)}` : 'Hover or focus a month for values.'}
       </p>
       <svg viewBox={`0 0 ${W} ${H}`} className="bars" role="img" aria-label={`${title}. ${rows.map((r) => `${formatMonth(r.month, undefined, 'short')}: spent ${fm(r.spent)}, income ${fm(r.income)}`).join('; ')}`}>
+        <HatchDefs prefix={prefix} slots={series.map((s) => s.slot)} size={7} />
         {ticks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - 4} y1={y(v)} y2={y(v)} className={v === 0 ? 'axis' : 'grid'} />
@@ -162,7 +209,9 @@ export function MonthBars({ rows, currency, title }) {
                 const v = r[s.key];
                 const h = Math.max(0, y(0) - y(v));
                 const x = cx - barW - 1 + j * (barW + 2);
-                return v > 0 ? <path key={s.key} d={roundedTop(x, y(v), barW, h)} fill={slotVar(s.slot)} /> : null;
+                return v > 0 ? (
+                  <rect key={s.key} x={x} y={y(v)} width={barW} height={h} fill={fillOf(prefix, s.slot)} style={{ stroke: slotVar(s.slot) }} className="bar-rect" />
+                ) : null;
               })}
               <text x={cx} y={H - 8} textAnchor="middle" className="tick">
                 {formatMonth(r.month, undefined, 'short').replace(/\s\d{4}$/, '')}
@@ -221,12 +270,6 @@ export function MonthBars({ rows, currency, title }) {
   );
 }
 
-/** Bar with 4px rounded top corners anchored to the baseline. */
-function roundedTop(x, yTop, w, h) {
-  const r = Math.min(4, w / 2, h);
-  return `M${x} ${yTop + h}V${yTop + r}Q${x} ${yTop} ${x + r} ${yTop}H${x + w - r}Q${x + w} ${yTop} ${x + w} ${yTop + r}V${yTop + h}Z`;
-}
-
 /** Horizontal bar list with names and values as text (single series, so no legend needed). */
 export function BarList({ items, currency, label }) {
   const max = Math.max(1, ...items.map((i) => i.amount));
@@ -238,7 +281,7 @@ export function BarList({ items, currency, label }) {
             <span className="name">{it.name}</span>
             <span className="value">
               {formatMoney(it.amount, currency)}
-              <span className="muted small">
+              <span className="muted small count">
                 {' '}
                 · {it.count} {it.count === 1 ? 'payment' : 'payments'}
               </span>

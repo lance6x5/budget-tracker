@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+### Changed
+
+- A new look, drawn like an engraved banknote. Light mode is banknote paper in green and sepia inks; dark mode prints the same engraving in light ink on deep bottle green. Headings and amounts are set in Spectral and the interface in Sora, both stored with the app (no font is fetched from the internet).
+- "Left to spend" now sits on a banknote-style panel with a reeded coin edge and a guilloché watermark, and amounts are set like a note's serial number, with the currency sign and cents set smaller.
+- Every section heading carries a small guilloché rosette seal, and envelope and merchant bars are filled with fine engraved lines instead of flat colour.
+- Charts are drawn with fine engraved lines: each category and series has its own ink and its own line angle, with a solid outline, so you can tell them apart without relying on colour. The legend swatches use the same engraving.
+- A clearer first run: the welcome panel is now three short steps (choose a currency, plan this month, add or import spending) with the demo budget offered underneath.
+- On phones, all six sections are always visible as a two-row menu instead of a sideways-scrolling strip, and the header scrolls away to give the page more room.
+- The Add button is now a coin with a reeded edge, and the month arrows, close buttons, move up/down and lock buttons use drawn line icons instead of text symbols.
+- Every button, chip, toggle and link in a list now has a touch target of at least 44 pixels, including the envelope Rollover toggle and the chart month buttons.
+- When nothing is planned for the month you are looking at, the Envelopes panel says so and offers "Plan this month".
+- Overspending is explained in plain words on the summary ("Over plan by $X ...") with what you can do about it.
+
+### Added
+
+- Daily allowance: under "Left to spend" Coinkeep shows about how much you can spend each day for the rest of the month (or across a future month), rounded down so the days never add up to more than is left.
+- Month pace on envelopes: in the current month each envelope bar has a notch showing how far through the month you are, and envelopes whose spending is running ahead of the month are marked "Spending ahead of the month".
+- Undo: deleting a transaction, marking a bill paid and skipping a bill now show an Undo button in the message for a few seconds.
+
 ## [1.0.1] - 2026-12-02
 
 ### Security
@@ -36,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Studio credit in the footer (Silverlight DevTech mark, copyright, license link, "More apps" link to https://lance6x5.github.io/), `LICENSE.md` (PolyForm Noncommercial 1.0.0), and README License and Trademarks sections.
 - Unit tests for CSV parsing and mapping (against the fixtures), dedupe, rules, rollover maths, recurring dates, .ics output, currency parsing and rounding, reports, backups, encryption, CSP, feedback URLs and the visit counter.
 
-[Unreleased]: https://github.com/lance6x5/budget-tracker/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/lance6x5/budget-tracker/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lance6x5/budget-tracker/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/lance6x5/budget-tracker/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lance6x5/budget-tracker/releases/tag/v1.0.0

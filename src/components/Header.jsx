@@ -1,3 +1,5 @@
+import { GuillocheBand, Icon } from './ornaments.jsx';
+
 const NAV = [
   ['/', 'Budget'],
   ['/transactions', 'Transactions'],
@@ -21,16 +23,14 @@ export default function Header({ route, showNav, lockOn, onLock }) {
         <div className="header-tools">
           {lockOn && (
             <button type="button" className="btn small ghost" onClick={onLock}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
-                <path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3z" />
-              </svg>
+              <Icon name="lock" size={18} />
               <span>Lock</span>
             </button>
           )}
         </div>
       </div>
       {showNav && (
-        <nav aria-label="Main">
+        <nav aria-label="Main" className="nav-wrap">
           <ul className="nav">
             {NAV.map(([path, label]) => (
               <li key={path}>
@@ -42,6 +42,7 @@ export default function Header({ route, showNav, lockOn, onLock }) {
           </ul>
         </nav>
       )}
+      <GuillocheBand className="guilloche-band header-band" lines={5} waves={18} />
     </header>
   );
 }

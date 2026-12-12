@@ -52,8 +52,8 @@ export default defineConfig({
         name: 'Coinkeep - Budget & Bills',
         short_name: 'Coinkeep',
         description: 'A private, manual-first budget and bills tracker. No account, no bank login; your data stays on your device.',
-        theme_color: '#0b6b5a',
-        background_color: '#f5f8f6',
+        theme_color: '#1e5a3c',
+        background_color: '#e9ede2',
         display: 'standalone',
         start_url: '/budget-tracker/',
         scope: '/budget-tracker/',
@@ -66,7 +66,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         navigateFallback: 'index.html',
         // No runtimeCaching on purpose: the service worker only serves the precached app
         // shell. The cross-origin visit counter (src/lib/visits.js) is never cached or intercepted.

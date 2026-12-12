@@ -151,3 +151,16 @@ export function sumMinor(list, pick = (x) => x) {
   for (const x of list) total += toMinor(pick(x));
   return total;
 }
+
+/**
+ * The same text as formatMoney, split into Intl parts ({ type, value }) so the display can
+ * set the currency sign and the cents apart, like the figures on a banknote.
+ */
+export function formatMoneyParts(minor, currency = 'USD', locale, { signDisplay = 'auto' } = {}) {
+  const str = toDecimalString(minor, minorDigits(currency));
+  try {
+    return new Intl.NumberFormat(locale || undefined, { style: 'currency', currency, signDisplay }).formatToParts(str);
+  } catch {
+    return [{ type: 'integer', value: str }, { type: 'literal', value: ' ' }, { type: 'currency', value: currency }];
+  }
+}

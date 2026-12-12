@@ -1,7 +1,7 @@
 // Budget model and the monthly envelope maths (planned vs spent, rollover, left to spend).
 // All amounts are integer minor units. Transactions: negative = money out, positive = money in.
 
-import { monthOf, monthRange, addMonthKey, today } from './dates.js';
+import { monthOf, monthRange, addMonthKey, today, daysInMonth, parts } from './dates.js';
 import { newId } from './id.js';
 
 export const SCHEMA = 1;
@@ -126,6 +126,47 @@ export function computeMonth(budget, month, idx = indexByMonthCategory(budget.tr
     leftToSpend: available - uncatOut - orphanOut,
     unbudgeted: income - planned
   };
+}
+
+/**
+ * How far through `month` we are on `todayISO`, as a fraction 0..1.
+ * Past months are 1, future months 0; the current month counts today as half spent.
+ */
+export function monthProgress(month, todayISO = today()) {
+  const now = monthOf(todayISO);
+  if (month < now) return 1;
+  if (month > now) return 0;
+  const { y, m, d } = parts(todayISO);
+  return (d - 0.5) / daysInMonth(y, m);
+}
+
+/**
+ * Daily allowance: what's left to spend, spread evenly over the days remaining.
+ * - current month: today plus the days after it;
+ * - a future month: all of its days;
+ * - a past month: null (nothing left to spread).
+ * perDay is in minor units, rounded down so the days never add up to more than is left,
+ * and 0 when nothing is left.
+ */
+export function dailyAllowance(leftToSpend, month, todayISO = today()) {
+  const now = monthOf(todayISO);
+  if (month < now) return null;
+  const [y, m] = month.split('-').map(Number);
+  const days = daysInMonth(y, m);
+  const daysLeft = month === now ? days - parts(todayISO).d + 1 : days;
+  const perDay = leftToSpend > 0 ? Math.floor(leftToSpend / daysLeft) : 0;
+  return { daysLeft, perDay, current: month === now };
+}
+
+/**
+ * Envelope pace: is spending running ahead of the month? True when more than
+ * `slack` of the envelope is gone beyond the share of the month that has passed.
+ * Only meaningful for envelopes with money in them that are not already overspent.
+ */
+export function aheadOfPace({ spent, planned, carry = 0 }, progress, slack = 0.1) {
+  const total = planned + carry;
+  if (total <= 0 || spent <= 0 || spent > total || progress <= 0 || progress >= 1) return false;
+  return spent / total > progress + slack;
 }
 
 /** Category ids ordered by most recent use, for the quick-entry picker. */

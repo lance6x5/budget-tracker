@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { Icon } from './ornaments.jsx';
 
 /**
  * Accessible modal built on the native <dialog> element (focus trapping,
@@ -39,7 +40,7 @@ export default function Modal({ title, onClose, children, wide = false }) {
         <div className="modal-head">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close dialog">
-            <span aria-hidden="true">×</span>
+            <Icon name="close" />
           </button>
         </div>
         {children}

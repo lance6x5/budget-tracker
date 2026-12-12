@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseAmount, toDecimalString, formatMoney, minorDigits, scaleMinor, sumMinor, isValidCurrency, toMinor } from '../src/lib/money.js';
+import { parseAmount, toDecimalString, formatMoney, minorDigits, scaleMinor, sumMinor, isValidCurrency, toMinor, formatMoneyParts } from '../src/lib/money.js';
 
 describe('minorDigits', () => {
   it('knows zero-, two- and three-decimal currencies', () => {
@@ -91,5 +91,20 @@ describe('integer maths', () => {
     expect(toMinor('x')).toBe(0);
     // 0.1 + 0.2 style drift cannot happen with integer cents
     expect(sumMinor([10, 20])).toBe(30);
+  });
+});
+
+describe('formatMoneyParts', () => {
+  it('splits the same text formatMoney shows into parts', () => {
+    for (const [v, c] of [[155190, 'USD'], [-4250, 'EUR'], [1200, 'JPY'], [123456, 'KWD']]) {
+      const parts = formatMoneyParts(v, c, 'en-US');
+      expect(parts.map((p) => p.value).join('')).toBe(formatMoney(v, c, 'en-US'));
+    }
+  });
+
+  it('marks the currency sign and the cents', () => {
+    const parts = formatMoneyParts(155190, 'USD', 'en-US');
+    expect(parts.find((p) => p.type === 'currency').value).toBe('$');
+    expect(parts.find((p) => p.type === 'fraction').value).toBe('90');
   });
 });

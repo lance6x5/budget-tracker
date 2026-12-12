@@ -1,13 +1,14 @@
 // Small shared UI pieces.
 import { addMonthKey, formatMonth } from '../lib/dates.js';
-import { formatMoney } from '../lib/money.js';
+import { formatMoney, formatMoneyParts } from '../lib/money.js';
+import { Icon } from './ornaments.jsx';
 
 /** "‹ November 2026 ›" month switcher. */
 export function MonthPicker({ month, setMonth, label = 'Month' }) {
   return (
     <div className="month-picker" role="group" aria-label={label}>
       <button type="button" className="icon-btn" onClick={() => setMonth(addMonthKey(month, -1))} aria-label="Previous month">
-        <span aria-hidden="true">‹</span>
+        <Icon name="chevron-left" />
       </button>
       <input
         type="month"
@@ -16,7 +17,7 @@ export function MonthPicker({ month, setMonth, label = 'Month' }) {
         aria-label={`${label}: ${formatMonth(month)}`}
       />
       <button type="button" className="icon-btn" onClick={() => setMonth(addMonthKey(month, 1))} aria-label="Next month">
-        <span aria-hidden="true">›</span>
+        <Icon name="chevron-right" />
       </button>
     </div>
   );
@@ -68,5 +69,34 @@ export function PageHead({ title, children }) {
       <h1>{title}</h1>
       {children && <div className="page-tools">{children}</div>}
     </div>
+  );
+}
+
+/**
+ * An amount set like a banknote's serial number: the currency sign and the cents are
+ * set smaller beside the whole units. Reads as one plain amount to screen readers.
+ */
+export function SerialAmount({ value, currency, className = '', signDisplay = 'auto' }) {
+  const parts = formatMoneyParts(value, currency, undefined, { signDisplay });
+  const text = parts.map((p) => p.value).join('');
+  return (
+    <span className={`serial ${className}`}>
+      <span className="visually-hidden">{text}</span>
+      <span aria-hidden="true">
+        {parts.map((p, i) =>
+          p.type === 'currency' ? (
+            <span key={i} className="serial-cur">
+              {p.value}
+            </span>
+          ) : p.type === 'decimal' || p.type === 'fraction' ? (
+            <span key={i} className="serial-frac">
+              {p.value}
+            </span>
+          ) : (
+            p.value
+          )
+        )}
+      </span>
+    </span>
   );
 }

@@ -16,17 +16,19 @@ Coinkeep (repo: `budget-tracker`) is a manual-first budget and bills tracker for
 
 ## Features
 
-- **Envelope budget per month:** planned vs spent for every category, optional **rollover** (what's left, or overspent, carries into next month), and a big **Left to spend** number. Month-specific plans or "use for following months".
+- **Envelope budget per month:** planned vs spent for every category, optional **rollover** (what's left, or overspent, carries into next month), and a big **Left to spend** number with a **daily allowance** ("about $51 a day for the 21 days left"). Month-specific plans or "use for following months". In the current month each envelope bar has a **pace notch** showing how far through the month you are, and envelopes running ahead of it are flagged.
 - **Fast entry built for phones:** amount first with a numeric keypad, money in/out toggle, recent categories as one-tap chips, rules suggest a category as you type the payee, "Save & add another".
 - **Bank and credit-card CSV import** with a column-mapping step: date, description, optional extra details; one signed amount column, separate debit/credit columns, or an amount plus a DR/CR type column; either sign convention; month-first or day-first dates; decimal point or comma; comma, semicolon, tab or pipe delimiters. Mappings are remembered per file layout.
 - **Duplicate detection** on import (exact matches, plus "possible duplicates" when the bank shifts the posting date), matched one-to-one so two identical same-day coffees are not lost.
 - **Auto-categorise rules** ("description contains NETFLIX → Subscriptions"), editable and ordered, with direction (money in/out) and regular-expression options. Categorise a transaction by hand and Coinkeep offers to make the rule.
 - **Bills and subscriptions:** amount, weekly/monthly/yearly cycle (every N), next due date, month-end-safe due dates (31st → Feb 28/29 → Mar 31), "Mark paid" (records the transaction and moves the due date), and **"Subscriptions cost you $X/year"**. Export reminders as **.ics** with `RRULE` recurrence and an alarm, for any calendar app.
-- **Reports:** spending by category (donut with a value table), month-over-month spending vs income bars (with a table view), and top merchants. Colour-blind-safe validated palette in light and dark mode, labelled values, keyboard-reachable values.
+- **Reports:** spending by category (donut with a value table), month-over-month spending vs income bars (with a table view), and top merchants. Charts are drawn with fine engraved lines: every series has its own ink **and** its own line angle with a solid outline, so nothing depends on colour alone. Labelled values, keyboard-reachable values.
+- **Undo** for deleting a transaction, marking a bill paid and skipping a bill.
 - **Multiple budgets**, each with its own currency, formatted for your locale. Amounts are stored as **integer minor units** (cents, yen, fils), so there is no floating-point drift.
 - **Optional passcode lock:** encrypts your saved data at rest (PBKDF2-SHA-256 with 600,000 iterations + AES-GCM 256), auto-lock after inactivity. See [Passcode lock](#passcode-lock).
 - **Your data:** JSON backup export/import (merge or replace), CSV export and an Excel-friendly TSV export, and "Reset all data" with a typed confirmation.
-- **Install app** button (when the browser supports installing), offline-capable PWA, light and dark mode, mobile-first layout that works at 375px, labelled and keyboard-navigable controls with visible focus.
+- **Install app** button (when the browser supports installing), offline-capable PWA, light and dark mode, mobile-first layout that works at 375px, 44px touch targets, labelled and keyboard-navigable controls with visible focus.
+- **Banknote look:** banknote paper in green and sepia inks (light ink on bottle green in dark mode), guilloché seals and watermark, amounts set like serial numbers. Fonts (Spectral and Sora) ship with the app; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - **Demo data** to try everything before entering your own numbers (all fictional).
 
 ## Passcode lock
@@ -105,16 +107,19 @@ src/
                 dedupe, rules, budget (envelopes, rollover, left to spend), recurring (bills,
                 yearly cost), ics (calendar export), reports (by category, monthly, merchants),
                 backup (validate/merge, CSV/TSV export), vault (PBKDF2 + AES-GCM lock), db
-                (IndexedDB), demo, csp, feedback, visits, ui
+                (IndexedDB), guilloche (rosette and wave geometry), demo, csp, feedback, visits, ui
   components/   React views: BudgetPage, TransactionsPage, TransactionDialog, ImportPage,
                 BillsPage, ReportsPage + charts, SettingsPage, LockScreen, Header, Footer,
-                FeedbackMenu, VisitCounter, StudioCredit, Modal, ConfirmDialog
+                FeedbackMenu, VisitCounter, StudioCredit, Modal, ConfirmDialog, ornaments
+                (watermark, guilloché band, line icons)
+  fonts/        Spectral and Sora (woff2, Latin subset), self-hosted
+  assets/       seal.svg, the section-heading rosette
   install.js    "Install app" button
   App.jsx       state, saving, lock + hash routing (#/, #/transactions, #/bills, #/reports,
                 #/import, #/settings)
 tests/          Vitest unit tests (CSV parsing + mapping against the fixtures, dedupe, rules,
                 rollover maths, recurring dates, .ics, currency rounding, reports, backups,
-                encryption, CSP, feedback URLs, visit counter)
+                encryption, CSP, feedback URLs, visit counter, daily allowance and month pace)
 test-fixtures/  fictional CSV exports in three bank formats
 ```
 
@@ -126,7 +131,7 @@ Coinkeep is **source-available**, not open source in the OSI sense. It is licens
 - **Commercial use needs a separate license:** this includes selling it, hosting it as a paid service, or using it inside a business product. Commercial licenses are available from Silverlight DevTech; to ask, open a [GitHub issue on this repo](https://github.com/lance6x5/budget-tracker/issues).
 - **Redistribution:** anyone who shares a copy must keep [LICENSE.md](LICENSE.md) and its `Required Notice:` line.
 
-Third-party dependencies (React, Vite, vite-plugin-pwa, Vitest) keep their own licenses.
+Third-party dependencies (React, Vite, vite-plugin-pwa, Vitest) and the bundled fonts (Spectral, Sora; SIL Open Font License 1.1) keep their own licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Trademarks
 

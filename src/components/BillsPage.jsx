@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import Modal from './Modal.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
-import { PageHead, CategorySelect } from './bits.jsx';
+import { PageHead, CategorySelect, SerialAmount } from './bits.jsx';
+import { Watermark, Icon } from './ornaments.jsx';
 import { CYCLES, makeBill, billTotals, upcoming, annualCost, payBill } from '../lib/recurring.js';
 import { buildICS } from '../lib/ics.js';
 import { formatMoney, toInputString, minorDigits } from '../lib/money.js';
@@ -42,13 +43,24 @@ export default function BillsPage({ budget, updateBudget, notify }) {
   function markPaid(bill) {
     const { bill: next, transaction } = payBill(bill, { date: bill.nextDue <= t ? bill.nextDue : t });
     updateBudget((b) => ({ ...b, bills: b.bills.map((x) => (x.id === bill.id ? next : x)), transactions: [...b.transactions, transaction] }));
-    notify(`${bill.name} marked paid and added to transactions. Next due ${formatDate(next.nextDue)}.`);
+    notify(`${bill.name} marked paid and added to transactions. Next due ${formatDate(next.nextDue)}.`, {
+      label: 'Undo',
+      run: () =>
+        updateBudget((b) => ({
+          ...b,
+          bills: b.bills.map((x) => (x.id === bill.id ? bill : x)),
+          transactions: b.transactions.filter((x) => x.id !== transaction.id)
+        }))
+    });
   }
 
   function skip(bill) {
     const { bill: next } = payBill(bill);
     updateBudget((b) => ({ ...b, bills: b.bills.map((x) => (x.id === bill.id ? next : x)) }));
-    notify(`Skipped. ${bill.name} is next due ${formatDate(next.nextDue)}.`);
+    notify(`Skipped. ${bill.name} is next due ${formatDate(next.nextDue)}.`, {
+      label: 'Undo',
+      run: () => updateBudget((b) => ({ ...b, bills: b.bills.map((x) => (x.id === bill.id ? bill : x)) }))
+    });
   }
 
   function exportICS(bills, name) {
@@ -64,21 +76,31 @@ export default function BillsPage({ budget, updateBudget, notify }) {
       </PageHead>
 
       <div className="summary">
-        <div className="hero-stat card">
-          <span className="label">Subscriptions cost you</span>
-          <strong className="hero-number">{fm(totals.subsYear)}/year</strong>
-          <span className="muted small">
-            {subs.length} subscription{subs.length === 1 ? '' : 's'}, about {fm(totals.subsMonth)} a month
-          </span>
+        <div className="note reeded">
+          <Watermark />
+          <div className="note-body">
+            <span className="note-label">Subscriptions cost you</span>
+            <strong className="hero-number">
+              <SerialAmount value={totals.subsYear} currency={cur} />
+              <span className="per"> a year</span>
+            </strong>
+            <p className="note-line">
+              {subs.length} subscription{subs.length === 1 ? '' : 's'}, about <strong>{fm(totals.subsMonth)}</strong> a month
+            </p>
+          </div>
         </div>
-        <dl className="stats">
+        <dl className="ledger two">
           <div>
             <dt>All bills per month</dt>
-            <dd>{fm(totals.allMonth)}</dd>
+            <dd>
+              <SerialAmount value={totals.allMonth} currency={cur} />
+            </dd>
           </div>
           <div>
             <dt>All bills per year</dt>
-            <dd>{fm(totals.allYear)}</dd>
+            <dd>
+              <SerialAmount value={totals.allYear} currency={cur} />
+            </dd>
           </div>
         </dl>
       </div>
@@ -88,6 +110,7 @@ export default function BillsPage({ budget, updateBudget, notify }) {
           <h2>Due in the next 30 days</h2>
           {budget.bills.length > 0 && (
             <button type="button" className="btn small" onClick={() => exportICS(budget.bills, `coinkeep-bills-${slug(budget.name)}`)}>
+              <Icon name="calendar" size={18} />
               Add all to calendar (.ics)
             </button>
           )}
@@ -102,7 +125,7 @@ export default function BillsPage({ budget, updateBudget, notify }) {
               return (
                 <li key={`${bill.id}-${date}`} className={overdue ? 'overdue' : ''}>
                   <div>
-                    <strong>{bill.name}</strong> {fm(bill.amount)}
+                    <strong>{bill.name}</strong> <SerialAmount value={bill.amount} currency={cur} className="due-amt" />
                     <div className="small muted">
                       {overdue ? <span className="badge exact">Overdue</span> : null} {date === t ? 'Due today' : `Due ${formatDate(date)}`}
                     </div>
